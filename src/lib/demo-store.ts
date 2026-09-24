@@ -26,7 +26,7 @@ export type OrderLine = {
   name: string;
   price: number;
   qty: number;
-  notes?: string;
+  notes?: string | undefined;
 };
 
 export type Order = {
@@ -229,5 +229,5 @@ export const store = {
 };
 
 export const rupees = (n: number) => `₹${n}`;
-export const spiceLabel = (s: 1 | 2 | 3) => ["Mild", "Medium", "Fiery"][s - 1];
+export const spiceLabel = (s: 1 | 2 | 3): string => ["Mild", "Medium", "Fiery"][s - 1] ?? "Mild";
 export const isToday = (ts: number) => new Date(ts).toDateString() === new Date().toDateString();

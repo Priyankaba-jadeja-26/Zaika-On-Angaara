@@ -157,7 +157,7 @@ function CustomerApp() {
                     </button>
                     {cart[item.id] ? (
                       <Stepper
-                        qty={cart[item.id].qty}
+                        qty={cart[item.id]?.qty ?? 0}
                         onDec={() => setQty(item.id, -1)}
                         onInc={() => setQty(item.id, 1)}
                       />

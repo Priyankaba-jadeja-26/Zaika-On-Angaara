@@ -194,7 +194,7 @@ function Stat({ label, value }: { label: string; value: string }) {
 const blank = (): MenuItem => ({
   id: `m${Date.now()}`,
   name: "",
-  category: CATEGORIES[0],
+  category: CATEGORIES[0] ?? "Angaara Grills",
   price: 0,
   description: "",
   ingredients: "",
