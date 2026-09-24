@@ -1,4 +1,4 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { createFileRoute } from "@tanstack/react-router";
 import { useMemo, useState, useSyncExternalStore } from "react";
 import {
   CATEGORIES,
@@ -355,12 +355,6 @@ function CustomerApp() {
             Place Order · {rupees(total)}
           </button>
         )}
-        <p className="mt-2 text-center text-[11px] text-muted-foreground">
-          Stall staff?{" "}
-          <Link to="/admin" className="underline underline-offset-2">
-            Open admin
-          </Link>
-        </p>
       </div>
     </div>
   );
