@@ -23,8 +23,9 @@ export const Route = createFileRoute("/admin")({
       { name: "robots", content: "noindex" },
     ],
   }),
-  component: AdminPage;
+  component: AdminPage,
 });
+
 
 const STATUS_FLOW: OrderStatus[] = ["Pending", "Preparing", "Ready", "Completed"];
 
