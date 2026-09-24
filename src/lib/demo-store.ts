@@ -147,6 +147,7 @@ type State = { menu: MenuItem[]; orders: Order[] };
 
 let state: State = { menu: SEED_MENU, orders: [] };
 let loaded = false;
+const SERVER_STATE: State = { menu: SEED_MENU, orders: [] };
 const listeners = new Set<() => void>();
 
 function read<T>(key: string, fallback: T): T {
@@ -191,7 +192,7 @@ export const store = {
     return state;
   },
   getServerSnapshot(): State {
-    return { menu: SEED_MENU, orders: [] };
+    return SERVER_STATE;
   },
   placeOrder(order: Omit<Order, "id" | "status" | "createdAt">): Order {
     const created: Order = {
