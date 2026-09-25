@@ -1,3 +1,4 @@
+import { supabase } from "@/integrations/supabase/client";
 import paneerTikka from "@/assets/paneer-tikka.jpg";
 import tandooriChicken from "@/assets/tandoori-chicken.jpg";
 import dahiPuri from "@/assets/dahi-puri.jpg";
@@ -40,6 +41,18 @@ export type Order = {
 };
 
 export const CATEGORIES = ["Angaara Grills", "Chaat", "Rolls", "Street Mains", "Drinks"];
+
+// Bundled photos for the original seed dishes (DB rows store no image for these).
+const LOCAL_IMAGES: Record<string, string> = {
+  m1: paneerTikka,
+  m2: tandooriChicken,
+  m3: dahiPuri,
+  m4: alooTikki,
+  m5: chickenRoll,
+  m6: paneerRoll,
+  m7: pavBhaji,
+  m8: masalaChai,
+};
 
 export const SEED_MENU: MenuItem[] = [
   {
@@ -140,14 +153,42 @@ export const SEED_MENU: MenuItem[] = [
   },
 ];
 
-const MENU_KEY = "aez_menu_v1";
 const ORDERS_KEY = "aez_orders_v1";
 
-type State = { menu: MenuItem[]; orders: Order[] };
+type State = { menu: MenuItem[]; orders: Order[]; menuLoaded: boolean };
 
-let state: State = { menu: SEED_MENU, orders: [] };
-let loaded = false;
-const SERVER_STATE: State = { menu: SEED_MENU, orders: [] };
+type MenuRow = {
+  id: string;
+  name: string;
+  category: string;
+  price: number;
+  description: string;
+  ingredients: string;
+  calories: number;
+  spice: number;
+  image: string;
+  available: boolean;
+};
+
+function rowToItem(row: MenuRow): MenuItem {
+  return {
+    id: row.id,
+    name: row.name,
+    category: row.category,
+    price: row.price,
+    description: row.description,
+    ingredients: row.ingredients,
+    calories: row.calories,
+    spice: (row.spice === 2 || row.spice === 3 ? row.spice : 1) as 1 | 2 | 3,
+    image: row.image || LOCAL_IMAGES[row.id] || "",
+    available: row.available,
+  };
+}
+
+let state: State = { menu: SEED_MENU, orders: [], menuLoaded: false };
+let ordersLoaded = false;
+let menuChannel: ReturnType<typeof supabase.channel> | null = null;
+const SERVER_STATE: State = { menu: SEED_MENU, orders: [], menuLoaded: false };
 const listeners = new Set<() => void>();
 
 function read<T>(key: string, fallback: T): T {
@@ -159,16 +200,14 @@ function read<T>(key: string, fallback: T): T {
   }
 }
 
-function load() {
-  if (loaded || typeof window === "undefined") return;
-  loaded = true;
-  const menu = read<MenuItem[]>(MENU_KEY, SEED_MENU);
-  state = { menu: menu.length ? menu : SEED_MENU, orders: read<Order[]>(ORDERS_KEY, []) };
+function loadOrders() {
+  if (ordersLoaded || typeof window === "undefined") return;
+  ordersLoaded = true;
+  state = { ...state, orders: read<Order[]>(ORDERS_KEY, []) };
 }
 
-function persist() {
+function persistOrders() {
   try {
-    localStorage.setItem(MENU_KEY, JSON.stringify(state.menu));
     localStorage.setItem(ORDERS_KEY, JSON.stringify(state.orders));
   } catch {
     /* demo only */
@@ -177,18 +216,40 @@ function persist() {
 
 function setState(next: State) {
   state = next;
-  persist();
   listeners.forEach((l) => l());
+}
+
+async function refreshMenu() {
+  const { data, error } = await supabase
+    .from("menu_items")
+    .select("*")
+    .order("created_at", { ascending: true });
+  if (error) return;
+  const rows = (data ?? []) as MenuRow[];
+  if (rows.length === 0) return;
+  setState({ ...state, menu: rows.map(rowToItem), menuLoaded: true });
+}
+
+function ensureMenuSync() {
+  if (typeof window === "undefined" || menuChannel) return;
+  void refreshMenu();
+  menuChannel = supabase
+    .channel("menu_items_live")
+    .on("postgres_changes", { event: "*", schema: "public", table: "menu_items" }, () => {
+      void refreshMenu();
+    })
+    .subscribe();
 }
 
 export const store = {
   subscribe(listener: () => void) {
-    load();
+    loadOrders();
+    ensureMenuSync();
     listeners.add(listener);
     return () => listeners.delete(listener);
   },
   getSnapshot(): State {
-    load();
+    loadOrders();
     return state;
   },
   getServerSnapshot(): State {
@@ -202,6 +263,7 @@ export const store = {
       createdAt: Date.now(),
     };
     setState({ ...state, orders: [created, ...state.orders] });
+    persistOrders();
     return created;
   },
   setOrderStatus(id: string, status: OrderStatus) {
@@ -209,22 +271,29 @@ export const store = {
       ...state,
       orders: state.orders.map((o) => (o.id === id ? { ...o, status } : o)),
     });
+    persistOrders();
   },
-  saveMenuItem(item: MenuItem) {
-    const exists = state.menu.some((m) => m.id === item.id);
-    setState({
-      ...state,
-      menu: exists ? state.menu.map((m) => (m.id === item.id ? item : m)) : [...state.menu, item],
-    });
+  async saveMenuItem(item: MenuItem) {
+    const { image, ...rest } = item;
+    const row = { ...rest, image: LOCAL_IMAGES[item.id] ? "" : image };
+    const { error } = await supabase.from("menu_items").upsert(row);
+    if (!error) await refreshMenu();
+    return error;
   },
-  deleteMenuItem(id: string) {
-    setState({ ...state, menu: state.menu.filter((m) => m.id !== id) });
+  async deleteMenuItem(id: string) {
+    const { error } = await supabase.from("menu_items").delete().eq("id", id);
+    if (!error) await refreshMenu();
+    return error;
   },
-  toggleAvailable(id: string) {
-    setState({
-      ...state,
-      menu: state.menu.map((m) => (m.id === id ? { ...m, available: !m.available } : m)),
-    });
+  async toggleAvailable(id: string) {
+    const item = state.menu.find((m) => m.id === id);
+    if (!item) return;
+    const { error } = await supabase
+      .from("menu_items")
+      .update({ available: !item.available })
+      .eq("id", id);
+    if (!error) await refreshMenu();
+    return error;
   },
 };
 
