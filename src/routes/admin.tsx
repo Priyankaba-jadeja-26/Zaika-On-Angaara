@@ -1,5 +1,7 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { createFileRoute, Link, useRouter } from "@tanstack/react-router";
+import { useServerFn } from "@tanstack/react-start";
 import { useState, useSyncExternalStore } from "react";
+import { getAdminStatus, lockAdmin, unlockAdmin } from "@/lib/admin-gate.functions";
 import {
   CATEGORIES,
   isToday,
@@ -23,13 +25,70 @@ export const Route = createFileRoute("/admin")({
       { name: "robots", content: "noindex" },
     ],
   }),
-  component: AdminPage,
+  loader: () => getAdminStatus(),
+  errorComponent: () => <p className="p-10 text-center">Something went wrong.</p>,
+  notFoundComponent: () => <p className="p-10 text-center">Not found.</p>,
+  component: AdminGate,
 });
 
+function AdminGate() {
+  const { unlocked } = Route.useLoaderData();
+  const router = useRouter();
+  const unlock = useServerFn(unlockAdmin);
+  const [pin, setPin] = useState("");
+  const [error, setError] = useState(false);
+  const [busy, setBusy] = useState(false);
+
+  if (unlocked) return <AdminPage />;
+
+  return (
+    <div className="flex min-h-screen items-center justify-center px-6">
+      <form
+        onSubmit={async (e) => {
+          e.preventDefault();
+          setBusy(true);
+          const { ok } = await unlock({ data: { pin } });
+          setBusy(false);
+          if (ok) await router.invalidate();
+          else {
+            setError(true);
+            setPin("");
+          }
+        }}
+        className="w-full max-w-xs rounded-3xl border border-border bg-card p-6 text-center"
+      >
+        <h1 className="ember-text text-2xl leading-none">ANGAARA-E-ZAIKA</h1>
+        <p className="mt-1 text-xs tracking-[0.2em] text-muted-foreground">STALL TEAM ONLY</p>
+        <input
+          type="password"
+          inputMode="numeric"
+          autoFocus
+          value={pin}
+          onChange={(e) => {
+            setPin(e.target.value);
+            setError(false);
+          }}
+          placeholder="Enter PIN"
+          className="mt-6 w-full rounded-xl border border-input bg-background px-3 py-3 text-center text-lg tracking-[0.4em] outline-none focus:border-primary"
+        />
+        {error && <p className="mt-2 text-sm text-destructive">Wrong PIN, try again.</p>}
+        <button
+          type="submit"
+          disabled={!pin || busy}
+          className="ember-gradient mt-4 w-full rounded-full py-3 text-sm font-bold text-accent-foreground disabled:opacity-40"
+        >
+          {busy ? "Checking…" : "Unlock"}
+        </button>
+      </form>
+    </div>
+  );
+}
 
 const STATUS_FLOW: OrderStatus[] = ["Pending", "Preparing", "Ready", "Completed"];
 
 function AdminPage() {
+  const router = useRouter();
+  const lock = useServerFn(lockAdmin);
   const { menu, orders } = useSyncExternalStore(
     store.subscribe,
     store.getSnapshot,
@@ -50,12 +109,23 @@ function AdminPage() {
             <h1 className="ember-text text-2xl leading-none">ANGAARA-E-ZAIKA</h1>
             <p className="text-xs tracking-[0.2em] text-muted-foreground">STALL ADMIN</p>
           </div>
-          <Link
-            to="/"
-            className="rounded-full border border-border bg-elevated px-4 py-2 text-xs font-bold"
-          >
-            Customer menu
-          </Link>
+          <div className="flex gap-2">
+            <Link
+              to="/"
+              className="rounded-full border border-border bg-elevated px-4 py-2 text-xs font-bold"
+            >
+              Customer menu
+            </Link>
+            <button
+              onClick={async () => {
+                await lock();
+                await router.invalidate();
+              }}
+              className="rounded-full border border-border px-4 py-2 text-xs font-bold text-muted-foreground"
+            >
+              Lock
+            </button>
+          </div>
         </div>
       </header>
 
