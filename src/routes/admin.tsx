@@ -22,6 +22,8 @@ export const Route = createFileRoute("/admin")({
       },
       { property: "og:title", content: "Stall Admin — Angaara-e-Zaika" },
       { property: "og:description", content: "Live orders and menu control for the stall." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
       { name: "robots", content: "noindex" },
     ],
   }),
@@ -55,9 +57,10 @@ function AdminGate() {
             setPin("");
           }
         }}
-        className="w-full max-w-xs rounded-3xl border border-border bg-card p-6 text-center"
+        className="paper-card w-full max-w-xs rounded-lg border border-border bg-card p-6 text-center"
       >
-        <h1 className="ember-text text-2xl leading-none">ANGAARA-E-ZAIKA</h1>
+        <div className="text-xl text-primary" aria-hidden="true">✿ ♨ ✿</div>
+        <h1 className="mt-1 text-3xl leading-none text-primary">ZAIKA ON ANGARA</h1>
         <p className="mt-1 text-xs tracking-[0.2em] text-muted-foreground">STALL TEAM ONLY</p>
         <input
           type="password"
@@ -103,10 +106,10 @@ function AdminPage() {
 
   return (
     <div className="min-h-screen pb-10">
-      <header className="border-b border-border bg-card px-5 py-5">
+      <header className="floral-header border-b border-border px-5 py-5">
         <div className="mx-auto flex max-w-3xl items-center justify-between gap-4">
           <div>
-            <h1 className="ember-text text-2xl leading-none">ANGAARA-E-ZAIKA</h1>
+            <h1 className="text-3xl leading-none text-primary">ZAIKA ON ANGARA</h1>
             <p className="text-xs tracking-[0.2em] text-muted-foreground">STALL ADMIN</p>
           </div>
           <div className="flex gap-2">
@@ -163,7 +166,7 @@ function AdminPage() {
               </p>
             )}
             {orders.map((o) => (
-              <div key={o.id} className="rounded-2xl border border-border bg-card p-4">
+              <div key={o.id} className="paper-card rounded-lg border border-border bg-card p-4">
                 <div className="flex flex-wrap items-start justify-between gap-3">
                   <div>
                     <p className="text-base font-bold">
@@ -254,7 +257,7 @@ function AdminPage() {
 
 function Stat({ label, value }: { label: string; value: string }) {
   return (
-    <div className="rounded-2xl border border-border bg-card px-3 py-4 text-center">
+    <div className="paper-card rounded-lg border border-border bg-card px-3 py-4 text-center">
       <p className="text-[10px] tracking-[0.15em] text-muted-foreground">{label.toUpperCase()}</p>
       <p className="mt-1 text-xl font-bold text-primary">{value}</p>
     </div>
@@ -287,7 +290,7 @@ function MenuManager({ menu }: { menu: MenuItem[] }) {
       </button>
 
       {menu.map((m) => (
-        <div key={m.id} className="flex gap-3 rounded-2xl border border-border bg-card p-3">
+        <div key={m.id} className="paper-card flex gap-3 rounded-lg border border-border bg-card p-3">
           {m.image ? (
             <img
               src={m.image}
@@ -348,7 +351,7 @@ function ItemEditor({ item, onClose }: { item: MenuItem; onClose: () => void }) 
 
   return (
     <div className="fixed inset-0 z-40 flex items-end justify-center bg-background/80 p-0 backdrop-blur-sm sm:items-center sm:p-6">
-      <div className="max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-t-3xl border border-border bg-card p-5 sm:rounded-3xl">
+      <div className="max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-t-xl border border-border bg-card p-5 sm:rounded-lg">
         <h2 className="text-2xl">{item.name ? "Edit item" : "New item"}</h2>
         <div className="mt-4 space-y-3">
           <Field label="Name">

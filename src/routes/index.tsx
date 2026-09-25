@@ -12,17 +12,19 @@ import {
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
-      { title: "Angaara-e-Zaika — Order Fiery Indian Street Food" },
+      { title: "Zaika on Angara — Desi Tadka, Videshi Twist" },
       {
         name: "description",
         content:
-          "Scan, browse the angaara grills, chaat and rolls, and place your order at the Angaara-e-Zaika stall.",
+          "Browse the Zaika on Angara menu and order desi favourites with a delicious videshi twist.",
       },
-      { property: "og:title", content: "Angaara-e-Zaika — Fiery Indian Street Food" },
+      { property: "og:title", content: "Zaika on Angara — Desi Tadka, Videshi Twist" },
       {
         property: "og:description",
-        content: "Browse the menu, add to cart and order in seconds at our food stall.",
+        content: "Browse the menu, add to cart and order in seconds at Zaika on Angara.",
       },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
     ],
   }),
   component: CustomerApp,
@@ -98,12 +100,21 @@ function CustomerApp() {
 
   return (
     <div className="min-h-screen pb-28">
-      <header className="border-b border-border bg-card/70 px-5 py-6 text-center backdrop-blur">
-        <p className="text-xs tracking-[0.35em] text-muted-foreground">SINCE THE FIRST SPARK</p>
-        <h1 className="ember-text mt-1 text-4xl leading-none">ANGAARA-E-ZAIKA</h1>
-        <p className="mt-2 text-sm text-muted-foreground">
-          Flame-grilled Indian street food · Stall No. 7
-        </p>
+      <header className="floral-header border-b border-border px-5 py-7 text-center">
+        <div className="mx-auto flex max-w-sm items-center justify-center gap-3 text-primary" aria-hidden="true">
+          <span className="h-px flex-1 bg-border" />
+          <span className="text-lg">✿</span>
+          <span className="text-xl">♨</span>
+          <span className="text-lg">✿</span>
+          <span className="h-px flex-1 bg-border" />
+        </div>
+        <h1 className="mt-1 text-5xl leading-[0.88] text-primary">ZAIKA ON ANGARA</h1>
+        <div className="ornament-line mx-auto mt-3 max-w-xs text-secondary">
+          <span className="h-px flex-1 bg-border" />
+          <p className="text-sm font-bold">Desi Tadka – Videshi Twist</p>
+          <span className="h-px flex-1 bg-border" />
+        </div>
+        <p className="mt-3 text-xs text-muted-foreground">Freshly prepared · Stall No. 7</p>
       </header>
 
       {view === "menu" && (
@@ -128,7 +139,7 @@ function CustomerApp() {
             {shown.map((item) => (
               <article
                 key={item.id}
-                className="overflow-hidden rounded-2xl border border-border bg-card"
+                className="paper-card overflow-hidden rounded-lg border border-border bg-card"
               >
                 <button onClick={() => setDetail(item)} className="block w-full text-left">
                   <img
@@ -191,7 +202,7 @@ function CustomerApp() {
             </p>
           )}
           {lines.map((l) => (
-            <div key={l.item.id} className="rounded-2xl border border-border bg-card p-4">
+            <div key={l.item.id} className="paper-card rounded-lg border border-border bg-card p-4">
               <div className="flex items-start justify-between gap-3">
                 <div>
                   <h3 className="text-base">{l.item.name}</h3>
@@ -220,7 +231,7 @@ function CustomerApp() {
             </div>
           ))}
           {lines.length > 0 && (
-            <div className="flex items-center justify-between rounded-2xl border border-border bg-elevated px-4 py-3">
+            <div className="flex items-center justify-between rounded-lg border border-border bg-elevated px-4 py-3">
               <span className="text-sm text-muted-foreground">Total ({count} items)</span>
               <span className="text-xl font-bold text-primary">{rupees(total)}</span>
             </div>
@@ -231,7 +242,7 @@ function CustomerApp() {
       {view === "checkout" && (
         <div className="space-y-5 p-4">
           <SectionTitle title="Checkout" onBack={() => setView("cart")} />
-          <div className="rounded-2xl border border-border bg-card p-4">
+          <div className="paper-card rounded-lg border border-border bg-card p-4">
             <label className="text-sm font-medium" htmlFor="cust-name">
               Your name
             </label>
@@ -243,7 +254,7 @@ function CustomerApp() {
               className="mt-2 w-full rounded-xl border border-input bg-background px-3 py-3 text-base outline-none placeholder:text-muted-foreground focus:border-primary"
             />
           </div>
-          <div className="rounded-2xl border border-border bg-card p-4">
+          <div className="paper-card rounded-lg border border-border bg-card p-4">
             <p className="text-sm font-medium">Payment</p>
             <div className="mt-3 grid grid-cols-2 gap-3">
               {(["Cash", "UPI"] as const).map((p) => (
@@ -261,7 +272,7 @@ function CustomerApp() {
               ))}
             </div>
           </div>
-          <div className="rounded-2xl border border-border bg-card p-4 text-sm">
+          <div className="paper-card rounded-lg border border-border bg-card p-4 text-sm">
             {lines.map((l) => (
               <div key={l.item.id} className="flex justify-between py-1 text-muted-foreground">
                 <span>
@@ -280,7 +291,7 @@ function CustomerApp() {
 
       {detail && (
         <div className="fixed inset-0 z-40 flex items-end bg-background/80 backdrop-blur-sm">
-          <div className="max-h-[85vh] w-full overflow-y-auto rounded-t-3xl border-t border-border bg-card">
+          <div className="max-h-[85vh] w-full overflow-y-auto rounded-t-xl border-t border-border bg-card">
             <img
               src={detail.image}
               alt={detail.name}
@@ -415,7 +426,7 @@ function SuccessScreen({ order, onDone }: { order: Order; onDone: () => void }) 
       <p className="mt-2 text-sm text-muted-foreground">
         Thanks {order.customerName}, your food is heading to the grill.
       </p>
-      <div className="mt-6 w-full max-w-sm rounded-2xl border border-border bg-card p-5">
+      <div className="paper-card mt-6 w-full max-w-sm rounded-lg border border-border bg-card p-5">
         <p className="text-xs tracking-[0.2em] text-muted-foreground">ORDER ID</p>
         <p className="ember-text text-3xl">{order.id}</p>
         <div className="mt-4 space-y-1 text-sm text-muted-foreground">
