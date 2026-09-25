@@ -14,7 +14,48 @@ export type Database = {
   }
   public: {
     Tables: {
-      [_ in never]: never
+      menu_items: {
+        Row: {
+          available: boolean
+          calories: number
+          category: string
+          created_at: string
+          description: string
+          id: string
+          image: string
+          ingredients: string
+          name: string
+          price: number
+          spice: number
+        }
+        Insert: {
+          available?: boolean
+          calories?: number
+          category: string
+          created_at?: string
+          description?: string
+          id: string
+          image?: string
+          ingredients?: string
+          name: string
+          price?: number
+          spice?: number
+        }
+        Update: {
+          available?: boolean
+          calories?: number
+          category?: string
+          created_at?: string
+          description?: string
+          id?: string
+          image?: string
+          ingredients?: string
+          name?: string
+          price?: number
+          spice?: number
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never
