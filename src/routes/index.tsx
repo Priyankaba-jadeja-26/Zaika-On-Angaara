@@ -114,7 +114,7 @@ function CustomerApp() {
           <p className="text-sm font-bold">Desi Tadka – Videshi Twist</p>
           <span className="h-px flex-1 bg-border" />
         </div>
-        <p className="mt-3 text-xs text-muted-foreground">Freshly prepared · Stall No. 7</p>
+        <p className="mt-3 text-xs text-muted-foreground">Freshly prepared for you</p>
       </header>
 
       {view === "menu" && (
