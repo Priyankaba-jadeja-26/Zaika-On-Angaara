@@ -114,7 +114,7 @@ function CustomerApp() {
           <p className="text-sm font-bold">Desi Tadka – Videshi Twist</p>
           <span className="h-px flex-1 bg-border" />
         </div>
-        <p className="mt-3 text-xs text-muted-foreground">Freshly prepared · Stall No. 7</p>
+        <p className="mt-3 text-xs text-muted-foreground">Freshly prepared for you</p>
       </header>
 
       {view === "menu" && (
@@ -148,7 +148,7 @@ function CustomerApp() {
                     loading="lazy"
                     width={944}
                     height={704}
-                    className="h-40 w-full object-cover"
+                     className="h-40 w-full bg-elevated object-contain p-2"
                   />
                 </button>
                 <div className="p-4">
@@ -164,7 +164,7 @@ function CustomerApp() {
                       onClick={() => setDetail(item)}
                       className="text-xs font-medium tracking-wide text-muted-foreground underline underline-offset-4"
                     >
-                      Details · {spiceLabel(item.spice)}
+                       Details{item.calories > 0 ? ` · ${spiceLabel(item.spice)}` : ""}
                     </button>
                     {cart[item.id] ? (
                       <Stepper
@@ -298,7 +298,7 @@ function CustomerApp() {
               loading="lazy"
               width={944}
               height={704}
-              className="h-48 w-full object-cover"
+               className="h-48 w-full bg-elevated object-contain p-3"
             />
             <div className="space-y-4 p-5">
               <div className="flex items-start justify-between gap-3">
@@ -306,9 +306,9 @@ function CustomerApp() {
                 <span className="text-lg font-bold text-primary">{rupees(detail.price)}</span>
               </div>
               <p className="text-sm text-muted-foreground">{detail.description}</p>
-              <dl className="grid grid-cols-3 gap-3 text-center">
-                <Fact label="Calories" value={`${detail.calories} kcal`} />
-                <Fact label="Spice" value={spiceLabel(detail.spice)} />
+               <dl className={`grid gap-3 text-center ${detail.calories > 0 ? "grid-cols-3" : "grid-cols-1"}`}>
+                 {detail.calories > 0 && <Fact label="Calories" value={`${detail.calories} kcal`} />}
+                 {detail.calories > 0 && <Fact label="Spice" value={spiceLabel(detail.spice)} />}
                 <Fact label="Category" value={detail.category} />
               </dl>
               <div>
