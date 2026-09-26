@@ -267,7 +267,7 @@ function Stat({ label, value }: { label: string; value: string }) {
 const blank = (): MenuItem => ({
   id: `m${Date.now()}`,
   name: "",
-  category: CATEGORIES[0] ?? "Angaara Grills",
+  category: CATEGORIES[0] ?? "Tortilla",
   price: 0,
   description: "",
   ingredients: "",
@@ -298,7 +298,7 @@ function MenuManager({ menu }: { menu: MenuItem[] }) {
               loading="lazy"
               width={944}
               height={704}
-              className="size-20 shrink-0 rounded-xl object-cover"
+               className="size-20 shrink-0 rounded-xl bg-elevated object-contain"
             />
           ) : (
             <div className="flex size-20 shrink-0 items-center justify-center rounded-xl bg-elevated text-xs text-muted-foreground">
@@ -311,7 +311,7 @@ function MenuManager({ menu }: { menu: MenuItem[] }) {
               <span className="shrink-0 font-bold text-primary">{rupees(m.price)}</span>
             </div>
             <p className="text-xs text-muted-foreground">
-              {m.category} · {spiceLabel(m.spice)} · {m.calories} kcal
+               {m.category}{m.calories > 0 ? ` · ${spiceLabel(m.spice)} · ${m.calories} kcal` : ""}
             </p>
             <div className="mt-2 flex flex-wrap gap-2">
               <button
