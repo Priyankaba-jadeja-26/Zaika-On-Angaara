@@ -1,12 +1,11 @@
 import { supabase } from "@/integrations/supabase/client";
-import paneerTikka from "@/assets/paneer-tikka.jpg";
-import tandooriChicken from "@/assets/tandoori-chicken.jpg";
-import dahiPuri from "@/assets/dahi-puri.jpg";
-import alooTikki from "@/assets/aloo-tikki.jpg";
-import chickenRoll from "@/assets/chicken-roll.jpg";
-import paneerRoll from "@/assets/paneer-roll.jpg";
-import pavBhaji from "@/assets/pav-bhaji.jpg";
-import masalaChai from "@/assets/masala-chai.jpg";
+import tortilla from "@/assets/paneer-tortilla.png.asset.json";
+import sevPuri from "@/assets/bombay-sev-puri.png.asset.json";
+import watermelonMint from "@/assets/watermelon-mint.png.asset.json";
+import sharbat from "@/assets/mohabbat-sharbat.png.asset.json";
+import mojito from "@/assets/refreshing-mojito.png.asset.json";
+import classicCombo from "@/assets/classic-combo.png.asset.json";
+import chatpataCombo from "@/assets/chatpata-combo.png.asset.json";
 
 export type MenuItem = {
   id: string;
@@ -40,115 +39,115 @@ export type Order = {
   createdAt: number;
 };
 
-export const CATEGORIES = ["Angaara Grills", "Chaat", "Rolls", "Street Mains", "Drinks"];
+export const CATEGORIES = ["Tortilla", "Chaat", "Drinks", "Angara Combos"];
 
-// Bundled photos for the original seed dishes (DB rows store no image for these).
+// Poster illustrations are used as fallbacks if a seeded row has no image URL.
 const LOCAL_IMAGES: Record<string, string> = {
-  m1: paneerTikka,
-  m2: tandooriChicken,
-  m3: dahiPuri,
-  m4: alooTikki,
-  m5: chickenRoll,
-  m6: paneerRoll,
-  m7: pavBhaji,
-  m8: masalaChai,
+  "poster-tortilla-half": tortilla.url,
+  "poster-tortilla-full": tortilla.url,
+  "poster-sev-puri": sevPuri.url,
+  "poster-watermelon-mint": watermelonMint.url,
+  "poster-sharbat": sharbat.url,
+  "poster-mojito": mojito.url,
+  "poster-classic-combo": classicCombo.url,
+  "poster-chatpata-combo": chatpataCombo.url,
 };
 
 export const SEED_MENU: MenuItem[] = [
   {
-    id: "m1",
-    name: "Angaara Paneer Tikka",
-    category: "Angaara Grills",
-    price: 189,
-    description: "Charcoal-charred paneer in a fiery red masala marinade.",
-    ingredients: "Paneer, curd, red chilli, garlic, capsicum, onion, mustard oil",
-    calories: 420,
-    spice: 2,
-    image: paneerTikka,
-    available: true,
-  },
-  {
-    id: "m2",
-    name: "Tandoori Chicken Angaar",
-    category: "Angaara Grills",
-    price: 259,
-    description: "Half bird flame-grilled with our signature angaara rub.",
-    ingredients: "Chicken, curd, kashmiri chilli, ginger-garlic, garam masala, lemon",
-    calories: 610,
-    spice: 3,
-    image: tandooriChicken,
-    available: true,
-  },
-  {
-    id: "m3",
-    name: "Dahi Puri Chaat",
-    category: "Chaat",
-    price: 99,
-    description: "Crisp puris loaded with chilled dahi, chutneys and pomegranate.",
-    ingredients: "Puri, curd, potato, tamarind chutney, mint chutney, sev, pomegranate",
-    calories: 280,
+    id: "poster-tortilla-half",
+    name: "Paneer Loaded Tortilla — Half",
+    category: "Tortilla",
+    price: 40,
+    description: "Paneer, capsicum, onion, cabbage and creamy signature sauces.",
+    ingredients: "Paneer, capsicum, onion, cabbage, creamy signature sauces",
+    calories: 0,
     spice: 1,
-    image: dahiPuri,
+    image: tortilla.url,
     available: true,
   },
   {
-    id: "m4",
-    name: "Tawa Aloo Tikki Chaat",
+    id: "poster-tortilla-full",
+    name: "Paneer Loaded Tortilla — Full",
+    category: "Tortilla",
+    price: 70,
+    description: "Paneer, capsicum, onion, cabbage and creamy signature sauces.",
+    ingredients: "Paneer, capsicum, onion, cabbage, creamy signature sauces",
+    calories: 0,
+    spice: 1,
+    image: tortilla.url,
+    available: true,
+  },
+  {
+    id: "poster-sev-puri",
+    name: "Bombay Sev Puri",
     category: "Chaat",
-    price: 89,
-    description: "Griddle-crisped potato tikki smothered in chutney and curd.",
-    ingredients: "Potato, peas, chaat masala, curd, chutneys, onion, coriander",
-    calories: 340,
-    spice: 2,
-    image: alooTikki,
+    price: 30,
+    description: "Crispy puri, aloo, onion, chutneys, sev and coriander.",
+    ingredients: "Crispy puri, aloo, onion, chutneys, sev, coriander",
+    calories: 0,
+    spice: 1,
+    image: sevPuri.url,
     available: true,
   },
   {
-    id: "m5",
-    name: "Angaara Chicken Roll",
-    category: "Rolls",
-    price: 159,
-    description: "Smoky chicken tikka rolled in flaky paratha with onion salad.",
-    ingredients: "Chicken, paratha, onion, green chutney, chilli sauce, lemon",
-    calories: 520,
-    spice: 3,
-    image: chickenRoll,
-    available: true,
-  },
-  {
-    id: "m6",
-    name: "Paneer Kathi Roll",
-    category: "Rolls",
-    price: 139,
-    description: "Masala paneer and capsicum wrapped hot off the tawa.",
-    ingredients: "Paneer, paratha, capsicum, onion, tikka masala, mint chutney",
-    calories: 480,
-    spice: 2,
-    image: paneerRoll,
-    available: true,
-  },
-  {
-    id: "m7",
-    name: "Butter Pav Bhaji",
-    category: "Street Mains",
-    price: 129,
-    description: "Slow-mashed bhaji with a generous butter melt and toasted pav.",
-    ingredients: "Potato, tomato, peas, capsicum, pav bhaji masala, butter, pav",
-    calories: 560,
-    spice: 2,
-    image: pavBhaji,
-    available: true,
-  },
-  {
-    id: "m8",
-    name: "Kulhad Masala Chai",
+    id: "poster-watermelon-mint",
+    name: "Watermelon Mint Refreshing Drink",
     category: "Drinks",
-    price: 35,
-    description: "Strong ginger-cardamom chai served in a clay kulhad.",
-    ingredients: "Milk, assam tea, ginger, cardamom, sugar",
-    calories: 120,
+    price: 20,
+    description: "Fresh watermelon, mint, lemon and chaat masala.",
+    ingredients: "Fresh watermelon, mint, lemon, chaat masala",
+    calories: 0,
     spice: 1,
-    image: masalaChai,
+    image: watermelonMint.url,
+    available: true,
+  },
+  {
+    id: "poster-sharbat",
+    name: "Mohabbat Ka Sharbat",
+    category: "Drinks",
+    price: 30,
+    description: "Milk, watermelon, rose syrup and khadi khaand.",
+    ingredients: "Milk, watermelon, rose syrup, khadi khaand",
+    calories: 0,
+    spice: 1,
+    image: sharbat.url,
+    available: true,
+  },
+  {
+    id: "poster-mojito",
+    name: "Refreshing Mojito",
+    category: "Drinks",
+    price: 40,
+    description: "Watermelon, mint, lemon, soda and ice.",
+    ingredients: "Watermelon, mint, lemon, soda, ice",
+    calories: 0,
+    spice: 1,
+    image: mojito.url,
+    available: true,
+  },
+  {
+    id: "poster-classic-combo",
+    name: "Classic Combo",
+    category: "Angara Combos",
+    price: 70,
+    description: "Half Paneer Loaded Tortilla + Refreshing Mojito.",
+    ingredients: "Paneer, capsicum, onion, cabbage, creamy signature sauces; watermelon, mint, lemon, soda, ice",
+    calories: 0,
+    spice: 1,
+    image: classicCombo.url,
+    available: true,
+  },
+  {
+    id: "poster-chatpata-combo",
+    name: "Chatpata Combo",
+    category: "Angara Combos",
+    price: 80,
+    description: "Half Paneer Loaded Tortilla + Bombay Sev Puri + Watermelon Mint Refreshing Drink.",
+    ingredients: "Paneer, capsicum, onion, cabbage, creamy signature sauces; crispy puri, aloo, chutneys, sev, coriander; watermelon, mint, lemon, chaat masala",
+    calories: 0,
+    spice: 1,
+    image: chatpataCombo.url,
     available: true,
   },
 ];
@@ -226,7 +225,6 @@ async function refreshMenu() {
     .order("created_at", { ascending: true });
   if (error) return;
   const rows = (data ?? []) as MenuRow[];
-  if (rows.length === 0) return;
   setState({ ...state, menu: rows.map(rowToItem), menuLoaded: true });
 }
 
