@@ -296,12 +296,10 @@ function MenuManager({ menu }: { menu: MenuItem[] }) {
               src={m.image}
               alt={m.name}
               loading="lazy"
-              width={944}
-              height={704}
-               className="size-20 shrink-0 rounded-xl bg-elevated object-contain"
+               className="size-24 shrink-0 rounded-xl bg-elevated object-contain p-1"
             />
           ) : (
-            <div className="flex size-20 shrink-0 items-center justify-center rounded-xl bg-elevated text-xs text-muted-foreground">
+            <div className="flex size-24 shrink-0 items-center justify-center rounded-xl bg-elevated text-xs text-muted-foreground">
               No photo
             </div>
           )}
